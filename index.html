@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cikgu Praktikum — RPG Fantasi (Demo)</title>
+<meta name="description" content="Demo Hari 1 RPG fantasi first-person: Pagi, Kucing dalam kelas, Laporan. Pilihan ubah stat.">
+<meta property="og:title" content="Cikgu Praktikum — RPG Fantasi (Demo)">
+<meta property="og:description" content="Demo Hari 1: Pagi → Kucing dalam kelas → Laporan.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Cinzel:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2b2036;
+    --ink-soft: #594b60;
+    --cream: #fff4df;
+    --parchment: #fff8e8;
+    --parchment-2: #f0dfc2;
+    --gold: #d3a45c;
+    --gold-hi: #f3d18a;
+    --violet: #7b5bd6;
+    --teal: #6edcc0;
+    --coral: #ff9b85;
+    --line: rgba(211, 164, 92, 0.4);
+    --shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background:
+      radial-gradient(circle at 18% 8%, #2f2050 0 16%, transparent 42%),
+      radial-gradient(circle at 82% 92%, #2a3558 0 15%, transparent 40%),
+      #0c0817;
+    font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+    color: var(--cream);
+    -webkit-font-smoothing: antialiased;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 38px;
+    isolation: isolate;
+    background:
+      radial-gradient(circle at 18% 0%, rgba(100, 67, 155, 0.55), transparent 38%),
+      radial-gradient(circle at 90% 100%, rgba(38, 74, 104, 0.5), transparent 38%),
+      #130c24;
+    box-shadow: var(--shadow), 0 0 0 1px rgba(255, 222, 163, 0.3), inset 0 0 80px rgba(0, 0, 0, 0.35);
+  }
+  .phone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+    background-image:
+      radial-gradient(1px 1px at 14% 12%, #ffe7b1 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 82% 18%, #ffe7b1 50%, transparent 51%),
+      radial-gradient(1px 1px at 68% 7%, #d9c5ff 50%, transparent 51%),
+      radial-gradient(0.9px 0.9px at 28% 30%, #ffe7b1 50%, transparent 51%),
+      radial-gradient(1px 1px at 92% 42%, #d9c5ff 50%, transparent 51%),
+      radial-gradient(0.8px 0.8px at 6% 64%, #ffe7b1 50%, transparent 51%);
+  }
+  .phone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+    opacity: 0.075;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 14px 16px 12px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .screen.is-active { display: flex; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand { min-width: 0; }
+  .kicker {
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 1.25px;
+    text-transform: uppercase;
+    line-height: 1.2;
+    color: #cba96c;
+  }
+  .logo {
+    margin-top: 1px;
+    font-family: "Baloo 2", "Nunito", sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.2px;
+    color: #fff3db;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+  }
+  .level {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 50%;
+    border: 1.5px solid #c79d58;
+    background: radial-gradient(circle at 35% 28%, #4e3373, #1b112f);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 3px rgba(199, 157, 88, 0.12), inset 0 0 14px rgba(255, 223, 154, 0.13);
+  }
+  .level span { font-size: 6px; line-height: 1; letter-spacing: 1.3px; font-weight: 800; color: #dfbd78; }
+  .level b { font-family: "Baloo 2", sans-serif; font-size: 17px; line-height: 0.85; color: #fff3da; }
+
+  /* ---------- stat cards ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+    height: 46px;
+    flex: 0 0 46px;
+  }
+  .stat {
+    min-width: 0;
+    height: 46px;
+    padding: 6px 7px 5px;
+    border-radius: 11px;
+    border: 1px solid rgba(213, 173, 98, 0.36);
+    background: linear-gradient(180deg, rgba(255, 246, 228, 0.09), rgba(255, 246, 228, 0.035));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .stat-top { display: flex; align-items: baseline; justify-content: space-between; gap: 3px; }
+  .stat-name {
+    font-size: 6.5px;
+    font-weight: 800;
+    letter-spacing: 0.25px;
+    color: #d9bd87;
+    white-space: nowrap;
+  }
+  .stat b { font-family: "Baloo 2", sans-serif; font-size: 14px; line-height: 0.8; color: #fff2db; }
+  .track { height: 3px; margin-top: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: inherit; }
+  .stat.ilmu .track i { background: #70b7ff; }
+  .stat.disiplin .track i { background: #72d39c; }
+  .stat.trust .track i { background: #e78bab; }
+  .stat.tenaga .track i { background: #f27964; }
+
+  /* ---------- scene ---------- */
+  .scene {
+    position: relative;
+    height: 280px;
+    flex: 0 0 280px;
+    margin-top: 9px;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1.5px solid rgba(211, 164, 92, 0.62);
+    background: #181022;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 0 30px rgba(0, 0, 0, 0.3);
+  }
+  .scene .pov-svg { width: 100%; height: 100%; display: block; }
+  .scene-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(10, 6, 20, 0.91) 0%, rgba(10, 6, 20, 0.58) 22%, rgba(10, 6, 20, 0) 47%);
+  }
+  .scene-copy { position: absolute; left: 11px; right: 11px; top: 9px; z-index: 2; }
+  .quest-tag {
+    display: inline-block;
+    margin-bottom: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(240, 201, 122, 0.72);
+    background: rgba(20, 12, 35, 0.55);
+    color: #f2d184;
+    font-size: 6.5px;
+    font-weight: 800;
+    letter-spacing: 1.25px;
+    text-transform: uppercase;
+  }
+  .quest-tag.danger { color: #ffd1c6; border-color: rgba(255, 155, 133, 0.78); }
+  .scene-copy h1 {
+    margin: 0;
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: 0.1px;
+    color: #fff6e3;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.62);
+  }
+  .scene-copy p {
+    margin: 3px 0 0;
+    font-size: 9px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: #ddcfe9;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  }
+
+  /* ---------- event / encounter cards ---------- */
+  .event-card, .encounter-card {
+    margin-top: 8px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    min-height: 58px;
+    border-radius: 14px;
+    border: 1px solid rgba(212, 168, 95, 0.52);
+    background: linear-gradient(135deg, #2c1c48, #1a102e);
+    box-shadow: 0 4px 0 rgba(8, 4, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .event-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f7dc97, #b6813e);
+    color: #2b183b;
+    font-size: 20px;
+    line-height: 1;
+    box-shadow: inset 0 0 0 2px rgba(255, 248, 224, 0.28), 0 0 16px rgba(247, 210, 128, 0.2);
+  }
+  .event-copy { min-width: 0; }
+  .event-kicker { font-size: 6.5px; font-weight: 800; letter-spacing: 1.2px; color: #e7bd71; line-height: 1.2; }
+  .event-name { margin-top: 1px; font-family: "Baloo 2", sans-serif; font-size: 14px; font-weight: 800; line-height: 1; color: #fff2db; white-space: nowrap; }
+  .event-desc { margin-top: 2px; font-size: 8px; line-height: 1.16; font-weight: 600; color: #cbbdda; }
+  .lvl {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 4px;
+    border-radius: 5px;
+    background: rgba(255, 155, 133, 0.18);
+    color: #ffb6a3;
+    font-family: "Nunito", sans-serif;
+    font-size: 7px;
+    font-weight: 800;
+    vertical-align: 1px;
+  }
+  .mood { margin-left: auto; flex: 0 0 48px; text-align: right; }
+  .mood-bar { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .mood-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #70b7ff, #77dcc4); }
+  .mood span { display: block; margin-top: 3px; font-size: 7px; font-weight: 800; color: #a9dcd6; }
+
+  /* ---------- mentor dialogue ---------- */
+  .mentor-card {
+    margin-top: 8px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 11px;
+    border-radius: 14px;
+    border: 1px solid #caa45e;
+    background: linear-gradient(180deg, #fff9eb, #efdec0);
+    color: #34283f;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25), inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+  }
+  .avatar {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px solid #c79d58;
+    background: radial-gradient(circle at 35% 28%, #6b4b9e, #2b1b48);
+    color: #f5d58c;
+    font-family: "Baloo 2", sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    box-shadow: inset 0 0 12px rgba(255, 219, 153, 0.14);
+  }
+  .who { font-size: 7px; font-weight: 800; letter-spacing: 0.9px; color: #87653f; text-transform: uppercase; line-height: 1.2; }
+  .who span { color: #a08565; font-weight: 700; letter-spacing: 0.4px; }
+  .mentor-card p { margin: 3px 0 0; font-size: 10px; line-height: 1.3; font-weight: 600; color: #382c44; }
+
+  /* ---------- choices ---------- */
+  .choices { margin-top: 9px; display: flex; flex-direction: column; gap: 7px; flex: 0 0 auto; }
+  .choice {
+    appearance: none;
+    width: 100%;
+    min-height: 58px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-radius: 15px;
+    border: 1px solid rgba(209, 165, 93, 0.42);
+    background: linear-gradient(180deg, #2f214a, #20142f);
+    color: #fff5df;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #0c0717, inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .choice:hover { border-color: #efc77c; background: linear-gradient(180deg, #382858, #251936); transform: translateY(-1px); }
+  .choice:active { transform: translateY(1px); box-shadow: 0 1px 0 #0c0717; }
+  .c-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #ffe4a2, #c3893f);
+    color: #2c1a3d;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: inset 0 0 0 2px rgba(255, 247, 222, 0.35), 0 0 14px rgba(240, 197, 115, 0.16);
+  }
+  .choice-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .choice-text b { font-family: "Baloo 2", sans-serif; font-size: 14.5px; font-weight: 800; line-height: 1; letter-spacing: -0.1px; white-space: nowrap; }
+  .choice-text small { font-size: 8px; line-height: 1.15; font-weight: 600; color: #cbbbd9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .effects { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 8px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .effects em { font-style: normal; }
+  .effects .up { color: #79dfbb; }
+  .effects .down { color: #ff9d88; }
+  .hint { margin-top: auto; padding-top: 6px; text-align: center; font-size: 7.5px; font-weight: 700; letter-spacing: 0.15px; color: #a894bb; }
+
+  /* ---------- report screen ---------- */
+  .scene.compact { height: 220px; flex-basis: 220px; margin-top: 9px; }
+  .scene.compact .scene-copy h1 { font-size: 19px; }
+  .scene.compact .scene-copy p { display: none; }
+  .report-card {
+    margin-top: 8px;
+    padding: 11px 12px 10px;
+    border-radius: 16px;
+    border: 1px solid #c7a05a;
+    background: linear-gradient(180deg, #fff9eb, #efdcbc);
+    color: var(--ink);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), inset 0 0 0 3px rgba(255, 255, 255, 0.34);
+  }
+  .report-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .report-kicker { font-size: 6.5px; font-weight: 800; letter-spacing: 1.3px; color: #9c7132; text-transform: uppercase; }
+  .report-card h2 { margin: 2px 0 0; font-family: "Baloo 2", sans-serif; font-size: 23px; line-height: 0.95; color: #342044; }
+  .stamp {
+    width: 53px;
+    height: 53px;
+    flex: 0 0 53px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px solid #c85740;
+    color: #c85740;
+    font-family: "Baloo 2", sans-serif;
+    font-size: 9px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    transform: rotate(-7deg);
+    box-shadow: inset 0 0 0 3px rgba(200, 87, 64, 0.12);
+    opacity: 0.92;
+  }
+  .stamp span { margin-top: 3px; font-size: 6px; letter-spacing: 0.8px; }
+  .quote { margin: 6px 0 8px; padding-left: 8px; border-left: 2px solid #c7a05a; font-size: 9.5px; line-height: 1.3; font-weight: 600; color: #5c4d5f; font-style: italic; }
+  .quote b { display: block; margin-top: 2px; font-size: 8px; font-style: normal; font-weight: 800; color: #8a7354; }
+  .xp-row { display: flex; align-items: center; gap: 7px; margin: 7px 0 8px; font-size: 7px; font-weight: 800; letter-spacing: 0.55px; color: #7e633b; }
+  .xp-row b { color: #4d3a2d; font-size: 7.5px; }
+  .xp-track { flex: 1; height: 5px; border-radius: 99px; background: #e1cfae; overflow: hidden; }
+  .xp-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8d5be0, #e5b750); }
+  .report-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .rstat { min-width: 0; }
+  .rt { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 6.5px; font-weight: 800; letter-spacing: 0.3px; color: #7d6542; }
+  .rt b { font-family: "Baloo 2", sans-serif; font-size: 12px; line-height: 0.8; color: #3d2c2b; }
+  .rbar { height: 4px; margin-top: 4px; border-radius: 99px; background: #e0ceac; overflow: hidden; }
+  .rbar i { display: block; height: 100%; border-radius: inherit; }
+  .rstat.ilmu .rbar i { background: #6d8fe5; }
+  .rstat.disiplin .rbar i { background: #54ad82; }
+  .rstat.trust .rbar i { background: #cc7e9e; }
+  .rstat.tenaga .rbar i { background: #d76f5d; }
+  .loot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 7px; border-top: 1px dashed #d5bf9d; font-size: 8px; font-weight: 700; color: #7e6543; }
+  .loot span { font-size: 6.5px; letter-spacing: 0.7px; text-transform: uppercase; color: #9f7c49; }
+  .loot b { padding: 2px 6px; border-radius: 6px; background: rgba(199, 160, 90, 0.17); color: #5b3c27; font-size: 8px; font-weight: 800; }
+  .next-card {
+    margin-top: 8px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: 13px;
+    border: 1px solid rgba(212, 168, 95, 0.36);
+    background: rgba(255, 246, 228, 0.07);
+    color: #fff1d8;
+  }
+  .next-num {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(226, 187, 120, 0.7);
+    color: #f0ca82;
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .next-card small { display: block; font-size: 6.5px; font-weight: 800; letter-spacing: 1.2px; color: #d8b871; }
+  .next-card b { display: block; margin-top: 1px; font-family: "Baloo 2", sans-serif; font-size: 13px; font-weight: 800; line-height: 1.05; }
+  .next-arrow { margin-left: auto; color: #e2bc7c; font-size: 22px; line-height: 1; }
+  .actions { display: flex; gap: 8px; margin-top: 8px; flex: 0 0 auto; }
+  .btn {
+    appearance: none;
+    min-height: 44px;
+    border-radius: 13px;
+    cursor: pointer;
+    font-family: "Baloo 2", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.1px;
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    flex: 1;
+    border: 1px solid #f7dc9d;
+    background: linear-gradient(180deg, #f6d58b, #d19b4d);
+    color: #2b1a3b;
+    box-shadow: 0 4px 0 #7c5527, 0 6px 16px rgba(0, 0, 0, 0.25);
+  }
+  .btn-ghost {
+    width: 98px;
+    flex: 0 0 98px;
+    border: 1px solid rgba(226, 187, 120, 0.62);
+    background: transparent;
+    color: #f2d8a8;
+    font-size: 11px;
+  }
+  .footnote { margin-top: auto; padding-top: 8px; text-align: center; font-size: 7px; font-weight: 700; letter-spacing: 0.55px; color: #8c7a9f; }
+
+  .screen[data-screen="2"] .scene { height: 310px; flex-basis: 310px; }
+  .screen[data-screen="2"] .choice { min-height: 60px; }
+  .screen[data-screen="2"] .encounter-card { padding-top: 9px; padding-bottom: 9px; }
+
+  /* ---------- RPG hotbar and quest path ---------- */
+  .hotbar {
+    margin-top: 9px;
+    flex: 0 0 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border-radius: 13px;
+    border: 1px solid rgba(211, 164, 92, 0.38);
+    background: linear-gradient(180deg, rgba(255, 246, 228, 0.075), rgba(255, 246, 228, 0.03));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .hb-label { margin-right: 2px; font-size: 6px; font-weight: 800; letter-spacing: 1.1px; color: #bfa06c; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); line-height: 1; }
+  .slot {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    border: 1px solid rgba(206, 164, 96, 0.45);
+    background: radial-gradient(circle at 35% 28%, rgba(121, 88, 171, 0.55), rgba(26, 16, 43, 0.9));
+    color: #f7dc9e;
+    font-size: 15px;
+    box-shadow: inset 0 0 9px rgba(255, 222, 154, 0.08);
+  }
+  .slot i { position: absolute; right: 2px; bottom: 1px; font-style: normal; font-size: 6px; font-weight: 800; color: #fff0cd; text-shadow: 0 1px 2px #000; }
+  .hb-note { margin-left: auto; text-align: right; font-size: 6.5px; font-weight: 700; line-height: 1.25; color: #a995bb; }
+  .hb-note b { display: block; color: #e7c078; font-size: 7px; letter-spacing: 0.5px; }
+  .journey {
+    margin-top: 8px;
+    flex: 0 0 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 13px;
+    border: 1px solid rgba(211, 164, 92, 0.32);
+    background: rgba(255, 246, 228, 0.045);
+  }
+  .journey-label { margin-right: 3px; font-size: 6px; font-weight: 800; letter-spacing: 1px; color: #bfa06c; text-transform: uppercase; }
+  .day {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    color: #8d7b9d;
+    font-size: 6px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+  .day span {
+    width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(206, 164, 96, 0.38);
+    font-family: "Baloo 2", sans-serif;
+    font-size: 9px;
+    color: #bda87f;
+  }
+  .day.done span { background: #c79d58; border-color: #f2d18a; color: #2b1a35; }
+  .day.done { color: #d7b77a; }
+  .day.next span { border-color: rgba(255, 155, 133, 0.55); color: #ffb6a3; }
+  .day.next { color: #e3a28f; }
+  .skill-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed #d8c2a1;
+    font-size: 8px;
+    font-weight: 700;
+    color: #7c6544;
+  }
+  .skill-line span { padding: 2px 6px; border-radius: 6px; background: rgba(123, 91, 214, 0.12); color: #5c3e88; font-size: 7px; font-weight: 800; letter-spacing: 0.4px; }
+
+  .toast {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 16px;
+    z-index: 40;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(22, 14, 38, 0.96);
+    border: 1px solid rgba(224, 183, 110, 0.6);
+    color: #fff2da;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="phone" aria-label="Demo Cikgu Praktikum RPG fantasi">
+
+  <!-- ================= SCREEN 1 ================= -->
+  <section class="screen is-active" data-screen="1" aria-label="Skrin pagi">
+    <header class="topbar">
+      <div class="brand">
+        <div class="kicker">AKADEMI AJAIB · HARI 1 / 5</div>
+        <div class="logo">Cikgu Praktikum</div>
+      </div>
+      <div class="level" aria-label="Level 1"><span>LV</span><b>1</b></div>
+    </header>
+
+    <div class="stats" aria-label="Status cikgu">
+      <div class="stat ilmu"><div class="stat-top"><span class="stat-name">ILMU</span><b>50</b></div><div class="track"><i style="width:50%"></i></div></div>
+      <div class="stat disiplin"><div class="stat-top"><span class="stat-name">DISIPLIN</span><b>50</b></div><div class="track"><i style="width:50%"></i></div></div>
+      <div class="stat trust"><div class="stat-top"><span class="stat-name">KEPERCAYAAN</span><b>50</b></div><div class="track"><i style="width:50%"></i></div></div>
+      <div class="stat tenaga"><div class="stat-top"><span class="stat-name">TENAGA</span><b>70</b></div><div class="track"><i style="width:70%"></i></div></div>
+    </div>
+
+    <div class="scene">
+      <svg class="pov-svg" viewBox="0 0 358 270" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pandangan first-person melalui pintu sebuah kelas akademi sihir">
+  <defs>
+    <linearGradient id="f1-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#45335f"/>
+      <stop offset="1" stop-color="#2e223f"/>
+    </linearGradient>
+    <linearGradient id="f1-floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e2439"/>
+      <stop offset="1" stop-color="#1f182b"/>
+    </linearGradient>
+    <linearGradient id="f1-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2051"/>
+      <stop offset="0.55" stop-color="#4c3a77"/>
+      <stop offset="1" stop-color="#80608d"/>
+    </linearGradient>
+    <linearGradient id="f1-board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f5748"/>
+      <stop offset="1" stop-color="#123b31"/>
+    </linearGradient>
+    <radialGradient id="f1-torch" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#ffb85c" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffae52" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="f1-vig" cx="50%" cy="45%" r="72%">
+      <stop offset="0" stop-color="#090512" stop-opacity="0"/>
+      <stop offset="0.72" stop-color="#090512" stop-opacity="0"/>
+      <stop offset="1" stop-color="#090512" stop-opacity="0.55"/>
+    </radialGradient>
+    <linearGradient id="f1-rain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f1ff" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#f7f1ff" stop-opacity="0.05"/>
+    </linearGradient>
+    <filter id="f1-glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <g id="f1-apprentice-a">
+      <path d="M-16 42c0-13 7-21 16-21s16 8 16 21z" fill="#5b4b86" stroke="#2b2040" stroke-width="1"/>
+      <path d="M-5 22c1 5 4 7 5 7s4-2 5-7" fill="#c98f6b"/>
+      <circle cx="-11" cy="8" r="2" fill="#c98f6b"/><circle cx="11" cy="8" r="2" fill="#c98f6b"/>
+      <circle cx="0" cy="8" r="10" fill="#2a1e36"/>
+      <path d="M-8 2c3-2 8-2 11 0" stroke="#5d4c8a" stroke-width="1.4" fill="none" opacity="0.7"/>
+      <path d="M-17 2l17-28 17 28z" fill="#2f2456" stroke="#a8864e" stroke-width="1"/>
+      <ellipse cx="0" cy="2" rx="21" ry="4.4" fill="#241b43" stroke="#a8864e" stroke-width="0.8"/>
+      <path d="M0-25l4 9-4 4-4-4z" fill="#f2c85f"/>
+    </g>
+    <g id="f1-apprentice-b">
+      <path d="M-16 42c0-13 7-21 16-21s16 8 16 21z" fill="#3f5f77" stroke="#223443" stroke-width="1"/>
+      <path d="M-5 22c1 5 4 7 5 7s4-2 5-7" fill="#a96f52"/>
+      <circle cx="-11" cy="8" r="2" fill="#a96f52"/><circle cx="11" cy="8" r="2" fill="#a96f52"/>
+      <circle cx="0" cy="8" r="10" fill="#1f1a2a"/>
+      <path d="M-18 3l18-31 18 31z" fill="#22395a" stroke="#b99355" stroke-width="1"/>
+      <ellipse cx="0" cy="3" rx="22" ry="4.6" fill="#1b2d46" stroke="#b99355" stroke-width="0.8"/>
+      <path d="M0-28l3.5 8-3.5 4-3.5-4z" fill="#62d6c4"/>
+      <path d="M-10 7c-4 4-4 11 0 15M10 7c4 4 4 11 0 15" stroke="#1f1a2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- outer darkness / door frame -->
+  <rect width="358" height="270" fill="#160f26"/>
+  <rect x="22" y="16" width="314" height="254" rx="10" fill="url(#f1-wall)"/>
+  <path d="M22 162Q179 138 326 162V270H22Z" fill="url(#f1-floor)"/>
+
+  <!-- stone block texture on back wall -->
+  <g opacity="0.2" stroke="#d9c6ff" stroke-width="0.7">
+    <path d="M26 40h24M86 40h20M180 40h24M260 40h22M306 40h18"/>
+    <path d="M40 72h26M116 72h18M250 72h28M300 72h18"/>
+    <path d="M34 106h28M84 106h18M246 106h24M294 106h20"/>
+    <path d="M28 135h26M120 135h20M230 135h22M290 135h18"/>
+  </g>
+
+  <!-- far wall, chalkboard with runes -->
+  <g>
+    <rect x="113" y="44" width="132" height="94" rx="5" fill="#3d2b4f" stroke="#b88a45" stroke-width="3"/>
+    <rect x="119" y="50" width="120" height="82" rx="2" fill="url(#f1-board)"/>
+    <g filter="url(#f1-glow)" fill="none" stroke="#e7c274" stroke-width="1.1" opacity="0.9">
+      <path d="M129 61h100M129 119h100"/>
+      <path d="M132 56l5 10M226 56l-5 10M132 124l5-10M226 124l-5-10"/>
+    </g>
+    <text x="179" y="81" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="10.5" letter-spacing="1.2" fill="#f1d58e">AKADEMI</text>
+    <text x="179" y="101" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="10.5" letter-spacing="1.2" fill="#f1d58e">BESTARI</text>
+    <g fill="#e8c47c" font-family="Georgia, serif" font-size="12" text-anchor="middle" opacity="0.85">
+      <text x="143" y="114">✦</text><text x="179" y="115">✧</text><text x="215" y="114">✦</text>
+    </g>
+  </g>
+
+  <!-- arched windows with storm -->
+  <g>
+    <path d="M42 125V62c0-18 12-30 25-30s25 12 25 30v63z" fill="#1c1439" stroke="#af8554" stroke-width="3.2"/>
+    <path d="M48 122V63c0-14 9-25 19-25s19 11 19 25v59z" fill="url(#f1-sky)"/>
+    <path d="M68 42v78M49 78h40" stroke="#3a2a4f" stroke-width="3"/>
+    <g stroke="url(#f1-rain)" stroke-width="1.2" stroke-linecap="round" opacity="0.85">
+      <path d="M53 58l-6 10M62 48l-6 10M79 52l-6 10M86 68l-6 10M72 76l-6 10M60 88l-6 10"/>
+    </g>
+    <path d="M80 49l-7 10h8l-10 13" fill="none" stroke="#f5de9b" stroke-width="1.4" stroke-linejoin="round" filter="url(#f1-glow)"/>
+  </g>
+  <g>
+    <path d="M266 125V62c0-18 12-30 25-30s25 12 25 30v63z" fill="#1c1439" stroke="#af8554" stroke-width="3.2"/>
+    <path d="M272 122V63c0-14 9-25 19-25s19 11 19 25v59z" fill="url(#f1-sky)"/>
+    <path d="M292 42v78M273 78h40" stroke="#3a2a4f" stroke-width="3"/>
+    <g stroke="url(#f1-rain)" stroke-width="1.2" stroke-linecap="round" opacity="0.85">
+      <path d="M278 60l-6 10M289 50l-6 10M302 54l-6 10M309 70l-6 10M295 78l-6 10M283 89l-6 10"/>
+    </g>
+    <path d="M301 51l-7 10h8l-10 13" fill="none" stroke="#f5de9b" stroke-width="1.31" stroke-linejoin="round" filter="url(#f1-glow)"/>
+  </g>
+
+  <!-- torches -->
+  <g>
+    <circle cx="36" cy="101" r="28" fill="url(#f1-torch)"/>
+    <rect x="33" y="99" width="5" height="24" rx="2" fill="#4a3527"/>
+    <path d="M35.5 86c6 5 8 10 3 16-4-5-7-8-3-16z" fill="#f7cb65"/>
+    <path d="M35.5 91c2 3 3 6 1 9-1-3-2-5-1-9z" fill="#fff0b8"/>
+  </g>
+  <g>
+    <circle cx="322" cy="101" r="28" fill="url(#f1-torch)"/>
+    <rect x="319" y="99" width="5" height="24" rx="2" fill="#4a3527"/>
+    <path d="M321.5 86c6 5 8 10 3 16-4-5-7-8-3-16z" fill="#f7cb65"/>
+    <path d="M321.5 91c2 3 3 6 1 9-1-3-2-5-1-9z" fill="#fff0b8"/>
+  </g>
+
+  <!-- floating candles near the ceiling -->
+  <g>
+    <g transform="translate(126 31)"><rect x="-2" y="0" width="4" height="15" rx="2" fill="#efe1bd"/><path d="M0-8c4 4 4 8 0 10-4-2-4-6 0-10z" fill="#ffd16d" filter="url(#f1-glow)"/></g>
+    <g transform="translate(214 30)"><rect x="-2" y="0" width="4" height="14" rx="2" fill="#efe1bd"/><path d="M0-8c4 4 4 8 0 10-4-2-4-6 0-10z" fill="#ffd16d" filter="url(#f1-glow)"/></g>
+    <g transform="translate(178 24)"><rect x="-1.7" y="0" width="3.4" height="12" rx="1.7" fill="#efe1bd"/><path d="M0-7c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#ffd16d" filter="url(#f1-glow)"/></g>
+  </g>
+
+  <!-- students seen from behind -->
+  <g>
+    <!-- back row -->
+    <use href="#f1-apprentice-b" transform="translate(79 148) scale(.68)"/>
+    <use href="#f1-apprentice-a" transform="translate(145 146) scale(.68)"/>
+    <use href="#f1-apprentice-b" transform="translate(211 148) scale(.68)"/>
+    <use href="#f1-apprentice-a" transform="translate(277 146) scale(.68)"/>
+    <!-- middle row -->
+    <use href="#f1-apprentice-b" transform="translate(68 184) scale(.82)"/>
+    <use href="#f1-apprentice-a" transform="translate(140 181) scale(.82)"/>
+    <use href="#f1-apprentice-b" transform="translate(216 184) scale(.82)"/>
+    <use href="#f1-apprentice-a" transform="translate(288 181) scale(.82)"/>
+    <!-- front row -->
+    <use href="#f1-apprentice-a" transform="translate(63 232) scale(.98)"/>
+    <use href="#f1-apprentice-b" transform="translate(140 229) scale(.98)"/>
+    <use href="#f1-apprentice-a" transform="translate(217 232) scale(.98)"/>
+    <use href="#f1-apprentice-b" transform="translate(295 229) scale(.98)"/>
+  </g>
+
+  <!-- desks -->
+  <g fill="#60402e" stroke="#90704c" stroke-width="0.8">
+    <rect x="50" y="152" width="62" height="6" rx="2"/><rect x="112" y="152" width="62" height="6" rx="2"/><rect x="174" y="152" width="62" height="6" rx="2"/><rect x="236" y="152" width="62" height="6" rx="2"/>
+    <rect x="39" y="190" width="66" height="7" rx="2"/><rect x="108" y="190" width="66" height="7" rx="2"/><rect x="184" y="190" width="66" height="7" rx="2"/><rect x="253" y="190" width="66" height="7" rx="2"/>
+    <rect x="31" y="240" width="72" height="8" rx="2.5"/><rect x="107" y="240" width="72" height="8" rx="2.5"/><rect x="183" y="240" width="72" height="8" rx="2.5"/><rect x="259" y="240" width="72" height="8" rx="2.5"/>
+  </g>
+  <g fill="#3b251d">
+    <path d="M46 246v14M84 246v14M125 246v14M161 246v14M201 246v14M237 246v14M278 246v14M314 246v14"/>
+  </g>
+
+  <!-- foreground doorway: heavy timber-and-stone frame, open door leaf with iron ring -->
+  <g>
+    <!-- floor depth seams -->
+    <g stroke="#a48ab4" stroke-width="0.9" opacity="0.24">
+      <path d="M78 270L146 190M280 270L212 190M70 236L94 232M288 236L264 232"/>
+    </g>
+
+    <!-- threshold step -->
+    <path d="M56 250H310V270H56Z" fill="#2a1a21"/>
+    <path d="M56 250H310" stroke="#d5a760" stroke-width="2.2"/>
+    <path d="M56 259H310" stroke="#7f5d4a" stroke-width="1" opacity="0.7"/>
+
+    <!-- outer frame with perspective opening (wider at bottom) -->
+    <path d="M0 0H358V270H0Z M44 270L64 46Q64 27 83 27H277Q296 27 296 46L316 270Z" fill="#21121c" fill-rule="evenodd"/>
+    <!-- arch inner edge -->
+    <path d="M44 270L64 46Q64 27 83 27H277Q296 27 296 46L316 270" fill="none" stroke="#c39155" stroke-width="2.6"/>
+    <path d="M52 266L70 50Q70 35 86 35H273Q290 35 290 50L308 266" fill="none" stroke="#684253" stroke-width="1.2" opacity="0.8"/>
+    <!-- top shadow -->
+    <path d="M0 0H358V22H0Z" fill="#170d17"/>
+
+    <!-- right jamb: timber posts and iron straps -->
+    <g>
+      <path d="M300 48L316 270H358V22H296V44Z" fill="#42272b" stroke="#1a0f18" stroke-width="1.5"/>
+      <path d="M312 60V238" stroke="#84564a" stroke-width="1.4" opacity="0.65"/>
+      <path d="M316 72H352M316 214H354" stroke="#171018" stroke-width="5.2" opacity="0.8"/>
+      <circle cx="320" cy="72" r="2.4" fill="#b18a5e"/><circle cx="320" cy="214" r="2.4" fill="#b18a5e"/>
+      <g fill="#ecc67d" font-family="Georgia, serif" font-size="10" opacity="0.62">
+        <text x="332" y="116">✦</text><text x="332" y="166">✧</text>
+      </g>
+    </g>
+
+    <!-- open timber door leaf angled into the classroom (left side) -->
+    <g>
+      <path d="M0 20L69 52V243L0 266Z" fill="#4a2c2a" stroke="#1a0f17" stroke-width="2"/>
+      <path d="M9 55L59 76V228L9 246Z" fill="#5d3a31" stroke="#8d6048" stroke-width="1.1"/>
+      <path d="M9 55L59 76M9 246L59 228" fill="none" stroke="#b4825a" stroke-width="1.3" opacity="0.85"/>
+      <rect x="16" y="88" width="34" height="44" rx="5" fill="#49302a" stroke="#7b5141" stroke-width="1"/>
+      <rect x="16" y="154" width="34" height="54" rx="5" fill="#49302a" stroke="#7b5141" stroke-width="1"/>
+      <path d="M69 52V243" stroke="#c59359" stroke-width="1.6" opacity="0.65"/>
+      <!-- iron strap hinges -->
+      <path d="M0 77H30M0 213H30" stroke="#171018" stroke-width="5.4"/>
+      <circle cx="27" cy="77" r="2.3" fill="#b48b5c"/><circle cx="27" cy="213" r="2.3" fill="#b48b5c"/>
+      <!-- iron ring handle and lock plate -->
+      <g transform="translate(45 146)">
+        <rect x="-9" y="-18" width="18" height="36" rx="4" fill="#1b121b" stroke="#b78c57" stroke-width="1"/>
+        <circle cx="0" cy="-3" r="9" fill="none" stroke="#d0a45e" stroke-width="2.6"/>
+        <circle cx="0" cy="-3" r="2.2" fill="#d0a45e"/>
+        <circle cx="0" cy="10" r="1.5" fill="#a67f50"/>
+      </g>
+    </g>
+
+    <!-- hanging iron lantern silhouette on the left top, inside doorway edge -->
+    <path d="M64 34h14v5h-14z" fill="#1a0f18"/>
+    <path d="M70 39v14" stroke="#7f5d4a" stroke-width="1"/>
+  </g>
+
+  <!-- lightning outside -->
+  <g stroke="#f5e6b1" stroke-width="1.2" fill="none" opacity="0.65" filter="url(#f1-glow)">
+    <path d="M53 110l-8 14h9l-9 15" />
+    <path d="M291 98l-8 14h9l-8 13" opacity="0.5"/>
+  </g>
+
+  <rect width="358" height="270" fill="url(#f1-vig)" pointer-events="none"/>
+</svg>
+      <div class="scene-shade"></div>
+      <div class="scene-copy">
+        <div class="quest-tag">QUEST 01</div>
+        <h1>Sekolah Ajaib Menanti</h1>
+        <p>Praktikum bermula di Akademi Bestari.</p>
+      </div>
+    </div>
+
+    <div class="event-card">
+      <div class="event-icon" aria-hidden="true">🌧</div>
+      <div class="event-copy">
+        <div class="event-kicker">CUACA MELAMPAU</div>
+        <div class="event-name">Hujan Lebat</div>
+        <div class="event-desc">Perhimpunan ajaib dipindahkan ke kelas.</div>
+      </div>
+    </div>
+
+    <div class="mentor-card">
+      <div class="avatar" aria-hidden="true">CL</div>
+      <div>
+        <div class="who">CIKGU LIM <span>· PENJAGA AKADEMI</span></div>
+        <p>“Selamat datang, Cikgu Baru. Pilih satu mantra pagi sebelum loceng berbunyi.”</p>
+      </div>
+    </div>
+
+    <div class="choices">
+      <button class="choice" data-go="2" data-ef='{"tenaga":8,"disiplin":-2}'>
+        <span class="c-icon" aria-hidden="true">☕</span>
+        <span class="choice-text"><b>Kopi Ajaib</b><small>Seduh kopi kahwin.</small></span>
+        <span class="effects"><em class="up">Tenaga +8</em><em class="down">Disiplin −2</em></span>
+      </button>
+      <button class="choice" data-go="2" data-ef='{"ilmu":6,"tenaga":-3}'>
+        <span class="c-icon" aria-hidden="true">✦</span>
+        <span class="choice-text"><b>Mantra Papan Kapur</b><small>Tulis jadual berkilau.</small></span>
+        <span class="effects"><em class="up">Ilmu +6</em><em class="down">Tenaga −3</em></span>
+      </button>
+      <button class="choice" data-go="2" data-ef='{"trust":4,"tenaga":-1}'>
+        <span class="c-icon" aria-hidden="true">★</span>
+        <span class="choice-text"><b>Panggil Kapten Kelas</b><small>Minta bantuan ketua dorm.</small></span>
+        <span class="effects"><em class="up">Kepercayaan +4</em><em class="down">Tenaga −1</em></span>
+      </button>
+    </div>
+    <div class="hotbar" aria-label="Inventori pantas">
+      <div class="hb-label">INVENTORI</div>
+      <div class="slot" title="Kopi Ajaib"><span>☕</span><i>2</i></div>
+      <div class="slot" title="Kapur Sakti"><span>✦</span><i>1</i></div>
+      <div class="slot" title="Skrol Quest"><span>📜</span><i>1</i></div>
+      <div class="slot" title="Kunci Rahsia"><span>🔑</span><i>—</i></div>
+      <div class="hb-note"><b>HARI 1</b>Himpunan ajaib</div>
+    </div>
+    <div class="hint">Pilih tindakan · setiap pilihan ubah 4 stat</div>
+  </section>
+
+  <!-- ================= SCREEN 2 ================= -->
+  <section class="screen" data-screen="2" aria-label="Skrin kelas">
+    <header class="topbar">
+      <div class="brand">
+        <div class="kicker">ENCOUNTER · HARI 1 / 5</div>
+        <div class="logo">Cikgu Praktikum</div>
+      </div>
+      <div class="level" aria-label="Level 1"><span>LV</span><b>1</b></div>
+    </header>
+
+    <div class="stats" aria-label="Status cikgu">
+      <div class="stat ilmu"><div class="stat-top"><span class="stat-name">ILMU</span><b>56</b></div><div class="track"><i style="width:56%"></i></div></div>
+      <div class="stat disiplin"><div class="stat-top"><span class="stat-name">DISIPLIN</span><b>48</b></div><div class="track"><i style="width:48%"></i></div></div>
+      <div class="stat trust"><div class="stat-top"><span class="stat-name">KEPERCAYAAN</span><b>50</b></div><div class="track"><i style="width:50%"></i></div></div>
+      <div class="stat tenaga"><div class="stat-top"><span class="stat-name">TENAGA</span><b>67</b></div><div class="track"><i style="width:67%"></i></div></div>
+    </div>
+
+    <div class="scene">
+      <svg class="pov-svg" viewBox="0 0 358 270" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pandangan first-person dari meja cikgu di kelas akademi sihir">
+  <defs>
+    <linearGradient id="f2-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#44325f"/>
+      <stop offset="1" stop-color="#2b203c"/>
+    </linearGradient>
+    <linearGradient id="f2-floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3c2c43"/>
+      <stop offset="1" stop-color="#261b2e"/>
+    </linearGradient>
+    <linearGradient id="f2-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#251b47"/>
+      <stop offset="0.55" stop-color="#4f3c7c"/>
+      <stop offset="1" stop-color="#87648f"/>
+    </linearGradient>
+    <radialGradient id="f2-torch" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#ffb85c" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#ffae52" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="f2-vig" cx="50%" cy="44%" r="74%">
+      <stop offset="0" stop-color="#080510" stop-opacity="0"/>
+      <stop offset="0.72" stop-color="#080510" stop-opacity="0"/>
+      <stop offset="1" stop-color="#080510" stop-opacity="0.6"/>
+    </radialGradient>
+    <linearGradient id="f2-banner" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5d2e63"/>
+      <stop offset="1" stop-color="#321d47"/>
+    </linearGradient>
+    <linearGradient id="f2-rain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f1ff" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#f7f1ff" stop-opacity="0.05"/>
+    </linearGradient>
+    <filter id="f2-glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <g id="f2-apprentice-a">
+      <path d="M-15 38c0-12 7-19 15-19s15 7 15 19z" fill="#4b5f9a" stroke="#251e3d" stroke-width="1"/>
+      <path d="M-6 19l6 10 6-10" fill="none" stroke="#e6c777" stroke-width="1.2"/>
+      <circle cx="0" cy="5" r="9.6" fill="#cf956e"/>
+      <path d="M-10 2c2-9 18-9 20 0-3-3-6-4-10-4s-7 1-10 4z" fill="#2a1c29"/>
+      <circle cx="-3.6" cy="5.5" r="1.35" fill="#2a1c29"/><circle cx="3.6" cy="5.5" r="1.35" fill="#2a1c29"/>
+      <path d="M-2.8 10.2c2 1.6 3.8 1.6 5.6 0" fill="none" stroke="#8e5844" stroke-width="1" stroke-linecap="round"/>
+      <path d="M-17 0l17-27 17 27z" fill="#383373" stroke="#c09c58" stroke-width="1"/>
+      <ellipse cx="0" cy="0" rx="21" ry="4" fill="#2a2458" stroke="#c09c58" stroke-width="0.8"/>
+      <path d="M0-23l4 8-4 5-4-5z" fill="#eec660"/>
+      <path d="M-10 7c-4 3-4 9-1 13M10 7c4 3 4 9 1 13" stroke="#2a1c29" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    </g>
+    <g id="f2-apprentice-b">
+      <path d="M-15 38c0-12 7-19 15-19s15 7 15 19z" fill="#3c796f" stroke="#1e3838" stroke-width="1"/>
+      <path d="M-6 19l6 10 6-10" fill="none" stroke="#e6c777" stroke-width="1.2"/>
+      <circle cx="0" cy="5" r="9.6" fill="#b87856"/>
+      <path d="M-10 1c2-8 18-8 20 0-3-3-7-4-10-4s-7 1-10 4z" fill="#17131b"/>
+      <circle cx="-3.6" cy="5.5" r="1.35" fill="#17131b"/><circle cx="3.6" cy="5.5" r="1.35" fill="#17131b"/>
+      <path d="M-2.8 10.2c2 1.6 3.8 1.6 5.6 0" fill="none" stroke="#7e4b35" stroke-width="1" stroke-linecap="round"/>
+      <path d="M-18 0l18-27 18 27z" fill="#264b66" stroke="#c09c58" stroke-width="1"/>
+      <ellipse cx="0" cy="0" rx="22" ry="4" fill="#1c3850" stroke="#c09c58" stroke-width="0.8"/>
+      <path d="M0-23l4 8-4 5-4-5z" fill="#66dbca"/>
+      <path d="M-9 2c-6 2-6 10 0 13M9 2c6 2 6 10 0 13" stroke="#17131b" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    </g>
+    <g id="f2-apprentice-c">
+      <path d="M-15 38c0-12 7-19 15-19s15 7 15 19z" fill="#7b4e84" stroke="#30203e" stroke-width="1"/>
+      <path d="M-6 19l6 10 6-10" fill="none" stroke="#e6c777" stroke-width="1.2"/>
+      <circle cx="0" cy="5" r="9.6" fill="#e0ad8a"/>
+      <path d="M-10 2c2-9 18-9 20 0-3-3-6-4-10-4s-7 1-10 4z" fill="#532f2d"/>
+      <circle cx="-3.6" cy="5.5" r="1.35" fill="#3a2221"/><circle cx="3.6" cy="5.5" r="1.35" fill="#3a2221"/>
+      <path d="M-2.8 10.2c2 1.6 3.8 1.6 5.6 0" fill="none" stroke="#9b614c" stroke-width="1" stroke-linecap="round"/>
+      <path d="M-17 0l17-27 17 27z" fill="#5a3670" stroke="#c09c58" stroke-width="1"/>
+      <ellipse cx="0" cy="0" rx="21" ry="4" fill="#432656" stroke="#c09c58" stroke-width="0.8"/>
+      <path d="M0-23l4 8-4 5-4-5z" fill="#eec660"/>
+      <path d="M-9 8c-6 4-7 10-4 14M9 8c6 4 7 10 4 14" stroke="#532f2d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <g id="f2-cat">
+      <ellipse cx="6" cy="48" rx="28" ry="4.5" fill="#160f22" opacity="0.45"/>
+      <path d="M22 34c13-2 20 6 15 16-4 8-14 7-18 2" fill="none" stroke="#241836" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="3" cy="33" rx="20" ry="17" fill="#221735"/>
+      <ellipse cx="3" cy="36" rx="10" ry="11" fill="#3c2b57" opacity="0.9"/>
+      <path d="M-8 10l-7-15 14 7z" fill="#241836"/><path d="M12 9l6-15 2 15z" fill="#241836"/>
+      <path d="M-9 5l-3-7 7 3z" fill="#d38a9c" opacity="0.75"/><path d="M14 4l2-7 1 8z" fill="#d38a9c" opacity="0.75"/>
+      <circle cx="0" cy="8" r="13.5" fill="#2c1d42"/>
+      <path d="M-8 5c1-3 4-4 6-1M8 5c-1-3-4-4-6-1" fill="none" stroke="#4c3a6e" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="-5" cy="8" rx="2.4" ry="3.2" fill="#8ff5d9" filter="url(#f2-glow)"/>
+      <ellipse cx="6" cy="8" rx="2.4" ry="3.2" fill="#8ff5d9" filter="url(#f2-glow)"/>
+      <path d="M-5 7.2v2.6M6 7.2v2.6" stroke="#163b37" stroke-width="0.9"/>
+      <path d="M-1.2 13l1.4-1.4 1.4 1.4-1.4 1.4z" fill="#e38ea6"/>
+      <path d="M1 15c-2 2-5 2-7 1M1 15c2 2 5 2 7 1" fill="none" stroke="#a98bb8" stroke-width="0.75" stroke-linecap="round" opacity="0.8"/>
+      <path d="M-11 20c7 4 15 4 22 0" fill="none" stroke="#e1b95d" stroke-width="2.4"/>
+      <path d="M2 22l-3-5 6 0z" fill="#f4ca5f" filter="url(#f2-glow)"/>
+      <path d="M-8 43c0 3 2 5 5 5S0 46 0 43M8 43c0 3 2 5 5 5" fill="#2a1c40"/>
+      <g fill="#ffe390" opacity="0.95" filter="url(#f2-glow)">
+        <path d="M-18 19l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z"/>
+        <path d="M22 0l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" opacity="0.8"/>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="358" height="270" fill="#150e24"/>
+  <rect width="358" height="164" fill="url(#f2-wall)"/>
+  <rect y="156" width="358" height="114" fill="url(#f2-floor)"/>
+
+  <!-- stone texture -->
+  <g opacity="0.19" stroke="#e0c8ff" stroke-width="0.7">
+    <path d="M12 36h34M86 36h26M148 36h22M232 36h28M300 36h36"/>
+    <path d="M30 64h28M92 64h22M152 64h20M236 64h28M310 64h22"/>
+    <path d="M12 94h32M82 94h28M238 94h28M306 94h26"/>
+  </g>
+
+  <!-- hanging house banner -->
+  <g>
+    <path d="M124 23h110v80l-55 20-55-20z" fill="url(#f2-banner)" stroke="#c09a54" stroke-width="2.4"/>
+    <path d="M131 30h96v68l-48 17-48-17z" fill="none" stroke="#e4bc6a" stroke-width="1" opacity="0.7"/>
+    <g fill="#f1cd7a" opacity="0.95" filter="url(#f2-glow)">
+      <path d="M179 44l5.2 11.2 12.3 1.6-9 8.5 2.3 12.1-10.8-5.9-10.8 5.9 2.3-12.1-9-8.5 12.3-1.6z"/>
+    </g>
+    <text x="179" y="92" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="9" letter-spacing="1" fill="#f5dfa8">AKADEMI</text>
+    <text x="179" y="106" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="9" letter-spacing="1" fill="#f5dfa8">BESTARI</text>
+  </g>
+
+  <!-- arched windows with storm light -->
+  <g>
+    <path d="M20 130V52c0-16 11-27 23-27s23 11 23 27v78z" fill="#1b1331" stroke="#a98050" stroke-width="2.8"/>
+    <path d="M26 126V53c0-13 8-22 17-22s17 9 17 22v73z" fill="url(#f2-sky)"/>
+    <path d="M44 34v90M27 74h35" stroke="#38294d" stroke-width="2.6"/>
+    <g stroke="url(#f2-rain)" stroke-width="1.1" stroke-linecap="round" opacity="0.8">
+      <path d="M31 53l-5 9M38 40l-5 9M51 45l-5 9M55 72l-5 9M38 86l-5 9"/>
+    </g>
+  </g>
+  <g>
+    <path d="M292 130V52c0-16 11-27 23-27s23 11 23 27v78z" fill="#1b1331" stroke="#a98050" stroke-width="2.8"/>
+    <path d="M298 126V53c0-13 8-22 17-22s17 9 17 22v73z" fill="url(#f2-sky)"/>
+    <path d="M316 34v90M299 74h35" stroke="#38294d" stroke-width="2.6"/>
+    <g stroke="url(#f2-rain)" stroke-width="1.1" stroke-linecap="round" opacity="0.8">
+      <path d="M303 53l-5 9M310 40l-5 9M323 45l-5 9M327 72l-5 9M309 86l-5 9"/>
+    </g>
+  </g>
+
+  <!-- torches -->
+  <g>
+    <circle cx="100" cy="91" r="25" fill="url(#f2-torch)"/>
+    <rect x="97.5" y="88" width="5" height="23" rx="2" fill="#4a3527"/>
+    <path d="M100 75c6 5 8 10 3 16-4-5-7-8-3-16z" fill="#f7cb65"/>
+    <path d="M100 80c2 3 3 6 1 9-1-3-2-5-1-9z" fill="#fff0b8"/>
+  </g>
+  <g>
+    <circle cx="258" cy="91" r="25" fill="url(#f2-torch)"/>
+    <rect x="255.5" y="88" width="5" height="23" rx="2" fill="#4a3527"/>
+    <path d="M258 75c6 5 8 10 3 16-4-5-7-8-3-16z" fill="#f7cb65"/>
+    <path d="M258 80c2 3 3 6 1 9-1-3-2-5-1-9z" fill="#fff0b8"/>
+  </g>
+
+  <!-- floating candles -->
+  <g>
+    <g transform="translate(110 29)"><rect x="-2" y="0" width="4" height="14" rx="2" fill="#efe1bd"/><path d="M0-7c4 3 4 7 0 9-4-2-4-6 0-9z" fill="#ffd16d" filter="url(#f2-glow)"/></g>
+    <g transform="translate(247 31)"><rect x="-2" y="0" width="4" height="14" rx="2" fill="#efe1bd"/><path d="M0-7c4 3 4 7 0 9-4-2-4-6 0-9z" fill="#ffd16d" filter="url(#f2-glow)"/></g>
+    <g transform="translate(76 42)"><rect x="-1.6" y="0" width="3.2" height="11" rx="1.6" fill="#efe1bd"/><path d="M0-6c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#ffd16d" filter="url(#f2-glow)"/></g>
+  </g>
+
+  <!-- rows of apprentice desks behind pupils -->
+  <g fill="#6a4632" stroke="#9f7950" stroke-width="0.8">
+    <rect x="30" y="122" width="60" height="6" rx="2"/><rect x="96" y="122" width="60" height="6" rx="2"/><rect x="166" y="122" width="60" height="6" rx="2"/><rect x="232" y="122" width="60" height="6" rx="2"/>
+    <rect x="18" y="150" width="66" height="6" rx="2"/><rect x="96" y="150" width="66" height="6" rx="2"/><rect x="176" y="150" width="66" height="6" rx="2"/><rect x="256" y="150" width="66" height="6" rx="2"/>
+    <rect x="14" y="205" width="70" height="7" rx="2.5"/><rect x="100" y="205" width="70" height="7" rx="2.5"/><rect x="186" y="205" width="70" height="7" rx="2.5"/><rect x="272" y="205" width="70" height="7" rx="2.5"/>
+  </g>
+
+  <!-- pupils, facing the teacher -->
+  <g>
+    <use href="#f2-apprentice-b" transform="translate(62 136) scale(.54)"/>
+    <use href="#f2-apprentice-a" transform="translate(126 134) scale(.54)"/>
+    <use href="#f2-apprentice-c" transform="translate(191 136) scale(.54)"/>
+    <use href="#f2-apprentice-a" transform="translate(258 134) scale(.54)"/>
+
+    <use href="#f2-apprentice-c" transform="translate(48 162) scale(.67)"/>
+    <use href="#f2-apprentice-b" transform="translate(131 159) scale(.67)"/>
+    <use href="#f2-apprentice-a" transform="translate(216 162) scale(.67)"/>
+    <use href="#f2-apprentice-c" transform="translate(298 159) scale(.67)"/>
+
+    <use href="#f2-apprentice-a" transform="translate(45 193) scale(.85)"/>
+    <use href="#f2-apprentice-c" transform="translate(139 190) scale(.85)"/>
+    <use href="#f2-apprentice-b" transform="translate(229 192) scale(.78)"/>
+    <use href="#f2-apprentice-a" transform="translate(308 193) scale(.85)"/>
+  </g>
+
+  <!-- front desk panels -->
+  <g fill="#513626" stroke="#8a6546" stroke-width="0.8">
+    <rect x="20" y="212" width="58" height="15" rx="2.5"/>
+    <rect x="106" y="212" width="58" height="15" rx="2.5"/>
+    <rect x="198" y="212" width="52" height="15" rx="2.5"/>
+    <rect x="281" y="212" width="58" height="15" rx="2.5"/>
+  </g>
+  <g fill="#362219">
+    <path d="M24 227v13M72 227v13M110 227v13M158 227v13M202 227v13M244 227v13M285 227v13M333 227v13"/>
+  </g>
+
+  <!-- teacher's desk foreground, first-person -->
+  <g>
+    <path d="M0 229 C94 222 264 222 358 229 L358 270 L0 270 Z" fill="#43262d"/>
+    <path d="M0 229 C94 222 264 222 358 229" fill="none" stroke="#e0b36b" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M0 250 C104 255 254 255 358 250 L358 270 L0 270 Z" fill="#291520"/>
+    <path d="M0 250 C104 255 254 255 358 250" fill="none" stroke="#0d0714" stroke-width="1.4"/>
+    <path d="M18 239 C112 233 246 233 340 239" fill="none" stroke="#8a5d52" stroke-width="1.1" opacity="0.65"/>
+    <path d="M42 233C110 229 176 229 236 232M228 240C274 237 310 237 346 240" fill="none" stroke="#5e3940" stroke-width="0.9" opacity="0.7"/>
+
+    <!-- nameplate -->
+    <g>
+      <rect x="137" y="246" width="84" height="20" rx="4" fill="#fff2d8" stroke="#e0b36b" stroke-width="1.2"/>
+      <rect x="140" y="248.5" width="78" height="15" rx="2.5" fill="none" stroke="#cfa25c" stroke-width="0.7"/>
+      <text x="179" y="261" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="9" letter-spacing="1.2" font-weight="700" fill="#382033">CIKGU</text>
+      <circle cx="143" cy="256" r="1.4" fill="#b18950"/><circle cx="215" cy="256" r="1.4" fill="#b18950"/>
+    </g>
+
+    <!-- open spellbook -->
+    <g transform="translate(15 225) rotate(-3)">
+      <path d="M0 4c15-4 27-2 40 3 12-5 25-7 40-3l-3 16c-13-4-25-2-37 3-13-5-26-6-40-3z" fill="#f4e5c8" stroke="#a27b4a" stroke-width="1"/>
+      <path d="M40 7v16" stroke="#8a6741" stroke-width="1.2"/>
+      <path d="M7 10c8-2 16-1 25 2M8 14c8-2 16-1 23 2M48 12c8-3 16-4 25-2M50 16c8-2 15-3 22-2" stroke="#8c7252" stroke-width="0.8" opacity="0.7"/>
+      <path d="M40 5v19" stroke="#6f9d88" stroke-width="1.2" opacity="0.65"/>
+    </g>
+
+    <!-- small ink pot on the far right of the desk -->
+    <g transform="translate(335 219)">
+      <ellipse cx="0" cy="8" rx="8" ry="3" fill="#48335a" stroke="#c29a59" stroke-width="0.8"/>
+      <path d="M-5 8V0h10v8z" fill="#3e2c58" stroke="#c29a59" stroke-width="0.7"/>
+    </g>
+  </g>
+
+  <!-- magic cat now sits on the teacher's desk in the foreground -->
+  <use href="#f2-cat" transform="translate(260 174) scale(1.15)"/>
+
+  <rect width="358" height="270" fill="url(#f2-vig)" pointer-events="none"/>
+</svg>
+      <div class="scene-shade"></div>
+      <div class="scene-copy">
+        <div class="quest-tag danger">ENCOUNTER</div>
+        <h1>Kucing Ajaib!</h1>
+        <p>Ia melompat ke meja cikgu. Semua mata tertumpu.</p>
+      </div>
+    </div>
+
+    <div class="encounter-card">
+      <div class="event-icon" aria-hidden="true">🐾</div>
+      <div class="event-copy">
+        <div class="event-kicker">RANDOM ENCOUNTER</div>
+        <div class="event-name">Kucing Ajaib <span class="lvl">Lv 2</span></div>
+        <div class="event-desc">Sifat: penasaran · suka menyamar.</div>
+      </div>
+      <div class="mood"><div class="mood-bar"><i style="width:70%"></i></div><span>MOOD 70%</span></div>
+    </div>
+
+    <div class="choices">
+      <button class="choice" data-go="3" data-ef='{"trust":5,"tenaga":-2}'>
+        <span class="c-icon" aria-hidden="true">🍪</span>
+        <span class="choice-text"><b>Pujuk dengan Kuih</b><small>Lembut; kucing jadi jinak.</small></span>
+        <span class="effects"><em class="up">Kepercayaan +5</em><em class="down">Tenaga −2</em></span>
+      </button>
+      <button class="choice" data-go="3" data-ef='{"ilmu":4,"disiplin":-1}'>
+        <span class="c-icon" aria-hidden="true">★</span>
+        <span class="choice-text"><b>Jadikan Maskot Kelas</b><small>Kelas riuh; ada bahan ajar.</small></span>
+        <span class="effects"><em class="up">Ilmu +4</em><em class="down">Disiplin −1</em></span>
+      </button>
+      <button class="choice" data-go="3" data-ef='{"disiplin":3,"tenaga":-1}'>
+        <span class="c-icon" aria-hidden="true">✿</span>
+        <span class="choice-text"><b>Alih ke Sudut Bacaan</b><small>Kucing pulang ke tempatnya.</small></span>
+        <span class="effects"><em class="up">Disiplin +3</em><em class="down">Tenaga −1</em></span>
+      </button>
+    </div>
+    <div class="hotbar" aria-label="Inventori pantas">
+      <div class="hb-label">INVENTORI</div>
+      <div class="slot" title="Kopi Ajaib"><span>☕</span><i>2</i></div>
+      <div class="slot" title="Kapur Sakti"><span>✦</span><i>1</i></div>
+      <div class="slot" title="Skrol Quest"><span>📜</span><i>1</i></div>
+      <div class="slot" title="Kunci Rahsia"><span>🔑</span><i>—</i></div>
+      <div class="hb-note"><b>HARI 1</b>Himpunan ajaib</div>
+    </div>
+    <div class="hint">Encounter mesti diselesaikan sebelum loceng.</div>
+  </section>
+
+  <!-- ================= SCREEN 3 ================= -->
+  <section class="screen" data-screen="3" aria-label="Skrin laporan">
+    <header class="topbar">
+      <div class="brand">
+        <div class="kicker">QUEST CLEAR · HARI 1 / 5</div>
+        <div class="logo">Cikgu Praktikum</div>
+      </div>
+      <div class="level" aria-label="Level 1"><span>LV</span><b>1</b></div>
+    </header>
+
+    <div class="scene compact">
+      <svg class="pov-svg" viewBox="0 0 358 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kelas akademi kosong waktu senja dengan peti harta di atas meja guru">
+  <defs>
+    <linearGradient id="f3-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#44315c"/>
+      <stop offset="1" stop-color="#2a1d3b"/>
+    </linearGradient>
+    <linearGradient id="f3-floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3e2c41"/>
+      <stop offset="1" stop-color="#25192d"/>
+    </linearGradient>
+    <linearGradient id="f3-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#251b4a"/>
+      <stop offset="0.45" stop-color="#6d3f77"/>
+      <stop offset="0.8" stop-color="#d77d64"/>
+      <stop offset="1" stop-color="#f3b16d"/>
+    </linearGradient>
+    <radialGradient id="f3-chest" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe397" stop-opacity="0.9"/>
+      <stop offset="0.4" stop-color="#f6bd59" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#f6bd59" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="f3-vig" cx="50%" cy="44%" r="74%">
+      <stop offset="0" stop-color="#080510" stop-opacity="0"/>
+      <stop offset="0.7" stop-color="#080510" stop-opacity="0"/>
+      <stop offset="1" stop-color="#080510" stop-opacity="0.6"/>
+    </radialGradient>
+    <filter id="f3-glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="358" height="200" fill="#140d22"/>
+  <rect width="358" height="118" fill="url(#f3-wall)"/>
+  <rect y="112" width="358" height="88" fill="url(#f3-floor)"/>
+
+  <!-- stone texture -->
+  <g opacity="0.2" stroke="#e0c8ff" stroke-width="0.7">
+    <path d="M10 28h30M80 28h22M140 28h30M214 28h28M278 28h32M328 28h18"/>
+    <path d="M24 54h28M88 54h26M148 54h20M224 54h26M288 54h28"/>
+    <path d="M10 82h32M82 82h22M222 82h32M280 82h28"/>
+  </g>
+
+  <!-- big arched dusk window -->
+  <g>
+    <path d="M104 116V54c0-22 16-36 36-36s36 14 36 36v62z" fill="#1b1330" stroke="#aa8150" stroke-width="3.4"/>
+    <path d="M111 112V55c0-17 12-30 29-30s29 13 29 30v57z" fill="url(#f3-sky)"/>
+    <path d="M140 25v87M112 70h56" stroke="#35264a" stroke-width="3"/>
+    <g fill="#fff0be" opacity="0.9">
+      <circle cx="127" cy="42" r="1"/><circle cx="156" cy="35" r="1.2"/><circle cx="165" cy="59" r="0.8"/><circle cx="121" cy="59" r="0.8"/>
+    </g>
+    <path d="M120 109c6-21 18-25 22-10 5-18 20-16 23 10z" fill="#241936" opacity="0.8"/>
+  </g>
+
+  <!-- torches and floating candles -->
+  <g>
+    <circle cx="52" cy="63" r="24" fill="url(#f3-chest)" opacity="0.8"/>
+    <rect x="49.5" y="61" width="5" height="20" rx="2" fill="#4a3527"/>
+    <path d="M52 50c6 4 7 9 3 14-4-4-6-7-3-14z" fill="#f7cb65"/>
+  </g>
+  <g>
+    <circle cx="306" cy="63" r="24" fill="url(#f3-chest)" opacity="0.8"/>
+    <rect x="303.5" y="61" width="5" height="20" rx="2" fill="#4a3527"/>
+    <path d="M306 50c6 4 7 9 3 14-4-4-6-7-3-14z" fill="#f7cb65"/>
+  </g>
+  <g>
+    <g transform="translate(84 34)"><rect x="-1.7" y="0" width="3.4" height="12" rx="1.7" fill="#efe1bd"/><path d="M0-7c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#ffd16d" filter="url(#f3-glow)"/></g>
+    <g transform="translate(274 31)"><rect x="-1.7" y="0" width="3.4" height="12" rx="1.7" fill="#efe1bd"/><path d="M0-7c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#ffd16d" filter="url(#f3-glow)"/></g>
+    <g transform="translate(323 43)"><rect x="-1.5" y="0" width="3" height="10" rx="1.5" fill="#efe1bd"/><path d="M0-6c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#ffd16d" filter="url(#f3-glow)"/></g>
+  </g>
+
+  <!-- empty desks -->
+  <g>
+    <g opacity="0.9">
+      <rect x="52" y="93" width="43" height="6" rx="2.5" fill="#63422f"/>
+      <rect x="59" y="83" width="28" height="17" rx="4" fill="#4b3345" opacity="0.7"/>
+      <path d="M63 83v17M84 83v17" stroke="#3a2737" stroke-width="2"/>
+      <rect x="128" y="93" width="43" height="6" rx="2.5" fill="#63422f"/>
+      <rect x="135" y="83" width="28" height="17" rx="4" fill="#4b3345" opacity="0.7"/>
+      <path d="M139 83v17M160 83v17" stroke="#3a2737" stroke-width="2"/>
+      <rect x="212" y="93" width="43" height="6" rx="2.5" fill="#63422f"/>
+      <rect x="219" y="83" width="28" height="17" rx="4" fill="#4b3345" opacity="0.7"/>
+      <path d="M223 83v17M244 83v17" stroke="#3a2737" stroke-width="2"/>
+      <rect x="285" y="93" width="43" height="6" rx="2.5" fill="#63422f"/>
+      <rect x="292" y="83" width="28" height="17" rx="4" fill="#4b3345" opacity="0.7"/>
+      <path d="M296 83v17M317 83v17" stroke="#3a2737" stroke-width="2"/>
+    </g>
+    <g>
+      <rect x="40" y="116" width="64" height="7" rx="3" fill="#5a3b2c"/>
+      <rect x="51" y="103" width="40" height="23" rx="5" fill="#493144" opacity="0.7"/>
+      <path d="M56 103v23M87 103v23" stroke="#382536" stroke-width="2.2"/>
+      <rect x="126" y="116" width="64" height="7" rx="3" fill="#5a3b2c"/>
+      <rect x="137" y="103" width="40" height="23" rx="5" fill="#493144" opacity="0.7"/>
+      <path d="M142 103v23M173 103v23" stroke="#382536" stroke-width="2.2"/>
+      <rect x="212" y="116" width="64" height="7" rx="3" fill="#5a3b2c"/>
+      <rect x="223" y="103" width="40" height="23" rx="5" fill="#493144" opacity="0.7"/>
+      <path d="M228 103v23M259 103v23" stroke="#382536" stroke-width="2.2"/>
+      <rect x="298" y="116" width="50" height="7" rx="3" fill="#5a3b2c"/>
+    </g>
+    <!-- a forgotten scroll on a desk -->
+    <g transform="translate(143 99) rotate(-5)">
+      <rect width="30" height="6" rx="2" fill="#f1dcb5"/>
+      <path d="M5 3h21" stroke="#b38d58" stroke-width="0.8"/>
+    </g>
+  </g>
+
+  <!-- teacher desk foreground -->
+  <g>
+    <path d="M0 146 C100 140 258 140 358 146 L358 200 L0 200 Z" fill="#2b1a2f"/>
+    <path d="M0 146 C100 140 258 140 358 146" fill="none" stroke="#c89b56" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M0 178 C108 183 250 183 358 178 L358 200 L0 200 Z" fill="#190e21"/>
+    <path d="M0 178 C108 183 250 183 358 178" fill="none" stroke="#0c0713" stroke-width="1.4"/>
+
+    <!-- glowing treasure chest -->
+    <g transform="translate(258 133)">
+      <circle cx="38" cy="8" r="48" fill="url(#f3-chest)"/>
+      <path d="M0 17c0-7 8-12 38-12s38 5 38 12v25c0 5-8 8-38 8s-38-3-38-8z" fill="#4c2c36" stroke="#d1a052" stroke-width="1.6"/>
+      <path d="M0 17c0 8 8 11 38 11s38-3 38-11" fill="none" stroke="#e9c577" stroke-width="1.2"/>
+      <rect x="7" y="25" width="62" height="7" rx="2" fill="#8a5b3d" stroke="#d1a052" stroke-width="0.9"/>
+      <rect x="31" y="25" width="14" height="11" rx="2.5" fill="#f0c35e" stroke="#8b632f" stroke-width="0.9"/>
+      <path d="M0 17c-2-19 14-30 38-30s40 11 38 30c-8-8-21-12-38-12S8 9 0 17z" fill="#653b43" stroke="#d1a052" stroke-width="1.5"/>
+      <path d="M7 14c9-13 53-13 62 0" fill="none" stroke="#e9c577" stroke-width="1"/>
+      <g fill="#ffe290" filter="url(#f3-glow)">
+        <circle cx="23" cy="19" r="3.4"/><circle cx="38" cy="17" r="4"/><circle cx="53" cy="19" r="3.4"/>
+        <path d="M38 4l2 4 4 0.5-3 2.6 0.8 4.2-3.8-2.4-3.8 2.4 0.8-4.2-3-2.6 4-0.5z"/>
+      </g>
+      <g fill="#ffe9b5" opacity="0.9">
+        <path d="M20-10l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z"/>
+        <path d="M61-14l0.9 2 2 0.9-2 0.9-0.9 2-0.9-2-2-0.9 2-0.9z" opacity="0.8"/>
+      </g>
+    </g>
+
+    <!-- rolled quest scroll on the desk -->
+    <g transform="translate(17 139) rotate(-4)">
+      <rect x="0" y="0" width="48" height="8" rx="4" fill="#f3e3c4" stroke="#b38d58" stroke-width="1"/>
+      <ellipse cx="2" cy="4" rx="3" ry="4" fill="#d8bd8c" stroke="#a37e4b" stroke-width="0.8"/>
+      <ellipse cx="46" cy="4" rx="3" ry="4" fill="#d8bd8c" stroke="#a37e4b" stroke-width="0.8"/>
+      <path d="M11 4h26" stroke="#b9925c" stroke-width="1"/>
+      <path d="M49 4c5 0 8 2 8 6" stroke="#d3b374" stroke-width="1.4" fill="none"/>
+    </g>
+  </g>
+
+  <rect width="358" height="200" fill="url(#f3-vig)" pointer-events="none"/>
+</svg>
+      <div class="scene-shade"></div>
+      <div class="scene-copy">
+        <div class="quest-tag">SENJA</div>
+        <h1>Senja di Akademi</h1>
+      </div>
+    </div>
+
+    <div class="report-card">
+      <div class="report-top">
+        <div>
+          <div class="report-kicker">QUEST CLEAR</div>
+          <h2>Hari 1 selesai.</h2>
+        </div>
+        <div class="stamp">SELAMAT<span>HARI 1</span></div>
+      </div>
+      <div class="quote">“Kau belum lari dari kelas. Itu sudah satu keajaiban.”<b>— Cikgu Lim, Penjaga Akademi</b></div>
+      <div class="xp-row"><span>LEVEL 1</span><div class="xp-track"><i style="width:62%"></i></div><b>62 / 100 XP</b></div>
+      <div class="report-stats">
+        <div class="rstat ilmu"><div class="rt"><span>ILMU</span><b>56</b></div><div class="rbar"><i style="width:56%"></i></div></div>
+        <div class="rstat disiplin"><div class="rt"><span>DISIPLIN</span><b>50</b></div><div class="rbar"><i style="width:50%"></i></div></div>
+        <div class="rstat trust"><div class="rt"><span>KEPERCAYAAN</span><b>55</b></div><div class="rbar"><i style="width:55%"></i></div></div>
+        <div class="rstat tenaga"><div class="rt"><span>TENAGA</span><b>66</b></div><div class="rbar"><i style="width:66%"></i></div></div>
+      </div>
+      <div class="loot"><span>Hadiah</span><b>2 ★ Bintang Emas</b><b>Kapur Sakti ×1</b></div>
+      <div class="skill-line"><span>KEMAHIRAN</span> Kopi Ajaib dibuka · Tenaga +1 setiap hari</div>
+    </div>
+
+    <div class="journey" aria-label="Perjalanan quest">
+      <div class="journey-label">JEJAK</div>
+      <div class="day done"><span>1</span>AKADEMI</div>
+      <div class="day next"><span>2</span>PUSTAKA</div>
+      <div class="day"><span>3</span>MENARA</div>
+      <div class="day"><span>4</span>TAMAN</div>
+      <div class="day"><span>5</span>MAJLIS</div>
+    </div>
+
+    <div class="next-card">
+      <div class="next-num">02</div>
+      <div><small>ESOK</small><b>Quest 02: Perpustakaan Terkunci</b></div>
+      <div class="next-arrow" aria-hidden="true">›</div>
+    </div>
+
+    <div class="hotbar" aria-label="Inventori pantas">
+      <div class="hb-label">INVENTORI</div>
+      <div class="slot" title="Kopi Ajaib"><span>☕</span><i>2</i></div>
+      <div class="slot" title="Kapur Sakti"><span>✦</span><i>1</i></div>
+      <div class="slot" title="Skrol Quest"><span>📜</span><i>1</i></div>
+      <div class="slot" title="Kunci Rahsia"><span>🔑</span><i>—</i></div>
+      <div class="hb-note"><b>HARI 1</b>Himpunan ajaib</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="nextBtn">Teruskan Quest</button>
+      <button class="btn btn-ghost" id="shareBtn">Kongsi</button>
+    </div>
+    <div class="footnote">Demo POV · RPG fantasi · Hari 1</div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+  const screens = [...document.querySelectorAll(".screen")];
+  const toast = document.getElementById("toast");
+  let toastTimer;
+
+  const STAT_NAMES = ["ilmu", "disiplin", "trust", "tenaga"];
+  const state = { stats: { ilmu: 50, disiplin: 50, trust: 50, tenaga: 70 }, day: 1, xp: 62 };
+
+  function clamp(n) { return Math.max(0, Math.min(100, n)); }
+  function show(n) {
+    screens.forEach(s => s.classList.toggle("is-active", s.dataset.screen === String(n)));
+  }
+  function notify(text) {
+    toast.textContent = text;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+  }
+  function renderStats() {
+    const xp = clamp(Math.round((state.stats.ilmu + state.stats.disiplin + state.stats.trust) / 3) + 12);
+    state.xp = xp;
+    document.querySelectorAll(".screen").forEach(scr => {
+      scr.querySelectorAll(".stat").forEach(el => {
+        const key = STAT_NAMES.find(n => el.classList.contains(n));
+        if (!key) return;
+        const val = el.querySelector("b");
+        const bar = el.querySelector(".track i");
+        if (val) val.textContent = state.stats[key];
+        if (bar) bar.style.width = state.stats[key] + "%";
+      });
+      scr.querySelectorAll(".rstat").forEach(el => {
+        const key = STAT_NAMES.find(n => el.classList.contains(n));
+        if (!key) return;
+        const val = el.querySelector("b");
+        const bar = el.querySelector(".rbar i");
+        if (val) val.textContent = state.stats[key];
+        if (bar) bar.style.width = state.stats[key] + "%";
+      });
+      const xpText = scr.querySelector(".xp-row b");
+      const xpBar = scr.querySelector(".xp-track i");
+      if (xpText) xpText.textContent = xp + " / 100 XP";
+      if (xpBar) xpBar.style.width = xp + "%";
+    });
+  }
+  function applyEffects(raw) {
+    let ef;
+    try { ef = JSON.parse(raw || "{}"); } catch (e) { return; }
+    Object.keys(ef).forEach(k => {
+      if (k in state.stats) state.stats[k] = clamp(state.stats[k] + Number(ef[k]));
+    });
+    renderStats();
+  }
+  function save() {
+    localStorage.setItem("cikgu_praktikum_day1", JSON.stringify({ stats: state.stats, xp: state.xp, savedAt: new Date().toISOString() }));
+  }
+
+  document.querySelectorAll("[data-go]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      applyEffects(btn.dataset.ef);
+      show(btn.dataset.go);
+      if (btn.dataset.go === "3") save();
+    });
+  });
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    save();
+    notify("Quest 02: Perpustakaan Terkunci — akan dibuka dalam MVP.");
+  });
+  document.getElementById("shareBtn").addEventListener("click", () => {
+    notify("Keputusan Cikgu Praktikum dikongsi (demo).");
+  });
+
+  renderStats();
+  const deepLink = new URLSearchParams(location.search).get("screen");
+  if (deepLink) show(deepLink);
+</script>
+</body>
+</html>

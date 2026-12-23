@@ -1,0 +1,15 @@
+CARA RUN - Cikgu Praktikum RPG (Demo Hari 1)
+
+1. Extract folder ini (kalau dalam zip).
+2. Double-click RUN_GAME.bat  (atau buka index.html terus dalam Chrome/Edge).
+3. Game akan buka dalam browser. Tiada install, tiada build.
+
+Kalau nak run melalui server lokal:
+  cd folder ini
+  python -m http.server 8088
+  lalu buka http://localhost:8088/index.html
+
+Nota:
+- Ini demo vertical slice Hari 1 (Pagi -> Kucing dalam kelas -> Laporan).
+- Stat, XP dan simpanan localStorage berfungsi.
+- Font Google diperlukan untuk rupa penuh; tanpa internet, fallback serif digunakan.
